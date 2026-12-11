@@ -14,19 +14,11 @@ const TOO_CLOSE_DISTANCE: f64 = 1.5;
 const CLOSE_ENOUGH_DISTANCE: i32 = 0;
 
 fn fluid_type_at(world: &World, pos: &BlockPos) -> &'static Fluid {
-    let (family, state) = world.get_fluid_and_fluid_state(pos);
+    let (family, _state) = world.get_fluid_and_fluid_state(pos);
     if family.matches_type(&Fluid::WATER) {
-        if state.is_still {
-            &Fluid::WATER
-        } else {
-            &Fluid::FLOWING_WATER
-        }
+        &Fluid::WATER
     } else if family.matches_type(&Fluid::LAVA) {
-        if state.is_still {
-            &Fluid::LAVA
-        } else {
-            &Fluid::FLOWING_LAVA
-        }
+        &Fluid::LAVA
     } else {
         &Fluid::EMPTY
     }

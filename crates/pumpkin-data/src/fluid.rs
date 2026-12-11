@@ -80,10 +80,21 @@ impl Fluid {
     /// Vanilla `BlockState.getFluidState().getType()`.
     #[must_use]
     #[inline]
-    pub const fn of_block_state(id: BlockStateId) -> &'static Self {
+    pub fn of_block_state(id: BlockStateId) -> &'static Self {
         // extractor IS_LIQUID: fluid state not empty
         if !id.to_state().is_liquid() {
             return &Self::EMPTY;
+        }
+        // `LiquidBlock`'s merged `level` property (0-15) spans more raw `BlockStateId`s than
+        // `fluids.json` records (it only has 9 distinct ids per fluid, levels 0-8, since 9-15
+        // clamp to the same `FluidState` as 8), so `Self::from_state_id`'s numeric range can
+        // miss a real water/lava block at a clamped level. Resolve those directly by block.
+        let block = crate::Block::from_state_id(id);
+        if block.id == crate::Block::LAVA.id {
+            return &Self::LAVA;
+        }
+        if block.id == crate::Block::WATER.id {
+            return &Self::WATER;
         }
         match Self::from_state_id(id) {
             Some(fluid) => fluid,
@@ -97,13 +108,8 @@ impl Fluid {
     #[inline]
     pub fn fluid_state_of(id: BlockStateId) -> (&'static Self, FluidState) {
         let fluid = Self::of_block_state(id);
-        let state = match FlowingFluidProperties::from_state_id(id, fluid) {
-            // LiquidBlock.getFluidState: falling blocks hold amount 8
-            Some(FlowingFluidProperties {
-                falling: Falling::True,
-                ..
-            }) => &fluid.states[FALLING_ROW],
-            Some(props) => &fluid.states[props.row()],
+        let state = match row_of_block_state(id, fluid) {
+            Some(row) => &fluid.states[row],
             None => fluid.default_state(),
         };
         (fluid, state.clone())
@@ -211,43 +217,71 @@ pub struct FlowingFluidProperties {
     pub level: Level,
 }
 
-/// Rows of a flowing fluid: 8 levels, falling and not.
-const ROWS: usize = 16;
-/// Falling, amount 8.
-const FALLING_ROW: usize = Level::L8 as usize;
+/// Index into a merged fluid's 16 `(level, source)` states (`level` 1-8 outer, `source` true
+/// then false inner; see `fluid.rs` codegen). Source is always recorded at `level` 8.
+const SOURCE_ROW: usize = 14;
+/// `level` 8, not source: vanilla's only stored "falling" state.
+const FALLING_ROW: usize = 15;
+
+/// Vanilla `LiquidBlock`'s single `level` 0-15 block property (new in 26.4) to a row in the
+/// fluid's states: `LiquidBlock`'s constructor builds `stateCache` as `[source, flowing(7),
+/// flowing(6), ..., flowing(1), flowing(8)]` for block level `0..=8`, and `getFluidState` clamps
+/// higher levels (9-15) to 8.
+const fn row_of_block_level(block_level: u16) -> usize {
+    match block_level {
+        0 => SOURCE_ROW,
+        1..=7 => (7 - block_level) as usize * 2 + 1,
+        _ => FALLING_ROW,
+    }
+}
+
+/// `None` if `id`'s block isn't `fluid`'s `LiquidBlock`.
+fn row_of_block_state(id: BlockStateId, fluid: &Fluid) -> Option<usize> {
+    let block = crate::Block::from_state_id(id);
+    if block.name != fluid.name {
+        return None;
+    }
+    let min_id = block.states[0].id.as_u16();
+    Some(row_of_block_level(id.as_u16() - min_id))
+}
 
 impl FlowingFluidProperties {
-    // flowing fluid rows: level + 8 * falling
-    const fn row(self) -> usize {
-        self.level as usize + 8 * self.falling as usize
-    }
-
     /// `None` if `id` is no flowing state of `fluid`.
     #[must_use]
     #[inline]
-    pub const fn from_state_id(id: BlockStateId, fluid: &Fluid) -> Option<Self> {
-        // flowing rows: ids descend from row 0
-        let row = fluid.states[0]
-            .block_state_id
-            .as_u16()
-            .wrapping_sub(id.as_u16()) as usize;
-        if fluid.states.len() != ROWS || row >= ROWS {
-            return None;
-        }
-        Some(Self {
-            level: Level::ALL[row % 8],
-            falling: if row < 8 {
-                Falling::True
-            } else {
-                Falling::False
-            },
+    pub fn from_state_id(id: BlockStateId, fluid: &Fluid) -> Option<Self> {
+        let row = row_of_block_state(id, fluid)?;
+        Some(if row == SOURCE_ROW {
+            Self {
+                level: Level::L8,
+                falling: Falling::False,
+            }
+        } else if row == FALLING_ROW {
+            Self {
+                level: Level::L8,
+                falling: Falling::True,
+            }
+        } else {
+            Self {
+                // rows 1,3,5,...,13 hold flowing amounts 7,6,...,1 respectively.
+                level: Level::ALL[(13 - row) / 2],
+                falling: Falling::False,
+            }
         })
     }
 
-    /// Flowing fluids only: their 16 rows cover every property.
+    /// Flowing fluids only; `fluid` must be `Fluid::WATER` or `Fluid::LAVA`.
     #[must_use]
-    pub const fn to_state_id(self, fluid: &Fluid) -> BlockStateId {
-        fluid.states[self.row()].block_state_id
+    pub fn to_state_id(self, fluid: &Fluid) -> BlockStateId {
+        let block = crate::Block::from_name(fluid.name).expect("fluid name is a block name");
+        let block_level = match (self.falling, self.level) {
+            (Falling::True, _) => 8,
+            (Falling::False, Level::L8) => 0,
+            (Falling::False, level) => 7 - level.to_index(),
+        };
+        #[expect(clippy::expect_used, reason = "block_level is always 0..=8 by construction")]
+        BlockStateId::new(block.states[0].id.as_u16() + block_level)
+            .expect("in-range liquid block state")
     }
 }
 
@@ -261,15 +295,12 @@ mod tests {
     fn liquid_block_states_preserve_source_flow_and_falling_depths() {
         // LiquidBlock.getFluidState: source, amounts 7..1, then falling amount 8.
         let amounts = [8, 7, 6, 5, 4, 3, 2, 1, 8, 8, 8, 8, 8, 8, 8, 8];
-        for (block, source, flowing) in [
-            (&Block::WATER, &Fluid::WATER, &Fluid::FLOWING_WATER),
-            (&Block::LAVA, &Fluid::LAVA, &Fluid::FLOWING_LAVA),
-        ] {
+        for (block, fluid_const) in [(&Block::WATER, &Fluid::WATER), (&Block::LAVA, &Fluid::LAVA)]
+        {
             for (level, amount) in amounts.into_iter().enumerate() {
                 let id = WaterLikeProperties { level: level as u8 }.to_state_id(block);
                 let (fluid, state) = Fluid::fluid_state_of(id);
-                let expected = if level == 0 { source } else { flowing };
-                assert_eq!(fluid.id, expected.id, "{} level {level}", block.name);
+                assert_eq!(fluid.id, fluid_const.id, "{} level {level}", block.name);
                 assert_eq!(state.level, amount);
                 assert!((state.height - f32::from(amount) / 9.0).abs() < f32::EPSILON);
                 assert_eq!(state.is_source, level == 0);

@@ -753,8 +753,10 @@ impl BlockState {
     const IS_SOLID_RENDER: u16 = 1 << 10;
     const CAN_OCCLUDE: u16 = 1 << 11;
     const HAS_ANALOG_OUTPUT_SIGNAL: u16 = 1 << 12;
-    /// Set by codegen, not extractor.
-    const IS_WATERLOGGED: u16 = 1 << 13;
+    /// Set by codegen, not extractor. Bit 13 is the extractor's own
+    /// `USE_SHAPE_FOR_LIGHT_OCCLUSION` flag (added after this bit was reserved); use 14 to avoid
+    /// colliding with it.
+    const IS_WATERLOGGED: u16 = 1 << 14;
 
     /// Returns `true` if this state receives random tick events.
     const fn has_random_ticks(&self) -> bool {

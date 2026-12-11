@@ -434,8 +434,8 @@ const HAS_RANDOM_TICKS: u16 = 1 << 9;
 const IS_SOLID_RENDER: u16 = 1 << 10;
 const CAN_OCCLUDE: u16 = 1 << 11;
 const HAS_ANALOG_OUTPUT_SIGNAL: u16 = 1 << 12;
-// codegen flag
-const IS_WATERLOGGED: u16 = 1 << 13;
+// codegen flag; bit 13 is the extractor's own `USE_SHAPE_FOR_LIGHT_OCCLUSION`.
+const IS_WATERLOGGED: u16 = 1 << 14;
 
 // side_flags
 const DOWN_SIDE_SOLID: u8 = 1 << 0;

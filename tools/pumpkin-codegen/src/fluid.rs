@@ -67,7 +67,10 @@ pub struct Fluid {
     fast_lava_flow: Flow,
 }
 
-fn state_tokens(state: &FluidState, falling: bool) -> TokenStream {
+/// Vanilla `FlowingFluid::isFalling`: `!isSource(state) && getAmount(state) == 8`, where
+/// `getAmount` is the raw `level` property value (1-8, merged `source`/`level` format since
+/// 26.4; `is_still` and `source` are the same value in the merged `fluids.json`).
+fn state_tokens(state: &FluidState) -> TokenStream {
     let FluidState {
         height,
         level,
@@ -76,7 +79,7 @@ fn state_tokens(state: &FluidState, falling: bool) -> TokenStream {
         block_state_id,
         is_still,
     } = state;
-    // is_source = is_still
+    let falling = !is_still && *level == 8;
     quote! {
         FluidState {
             height: #height,
@@ -121,32 +124,27 @@ pub fn build() -> TokenStream {
             family_arms.push(quote! { #id => #family_id, });
             flowing_arms.push(quote! { #id => &Self::#family_ident, });
         }
-        // row asserts: flowing rows are level + 8 * falling, falling true first
+        // row asserts: `level` (1-8) outer, `source` (true, then false) inner, since the 26.4
+        // fluid merge (one entry per fluid, `source` replacing the old `falling` property).
         if fluid.properties.len() == 2 {
             let names: Vec<&str> = fluid.properties.iter().map(|p| p.name.as_str()).collect();
-            assert_eq!(names, ["falling", "level"], "{}", fluid.name);
+            assert_eq!(names, ["level", "source"], "{}", fluid.name);
             assert_eq!(
-                fluid.properties[0].values,
+                fluid.properties[1].values,
                 ["true", "false"],
                 "{}",
                 fluid.name
             );
-            let first = fluid.states[0].block_state_id.0;
             for (row, state) in fluid.states.iter().enumerate() {
-                assert_eq!(state.level as usize, row % 8 + 1, "{}", fluid.name);
-                assert_eq!(state.block_state_id.0, first - row as u16, "{}", fluid.name);
+                assert_eq!(state.level as usize, row / 2 + 1, "{}", fluid.name);
+                assert_eq!(state.is_still, row % 2 == 0, "{}", fluid.name);
             }
         }
-        let flowing = fluid.properties.len() == 2;
 
         let (id, name, default_state_index) = (fluid.id, &fluid.name, fluid.default_state_index);
         let flow = fluid.flow.to_tokens(&fluid.name);
         let fast_lava_flow = fluid.fast_lava_flow.to_tokens(&fluid.name);
-        let states = fluid
-            .states
-            .iter()
-            .enumerate()
-            .map(|(row, state)| state_tokens(state, flowing && row < 8));
+        let states = fluid.states.iter().map(state_tokens);
         constants.push(quote! {
             pub const #ident: Fluid = Fluid {
                 id: #id,
