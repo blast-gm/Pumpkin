@@ -1554,20 +1554,16 @@ impl LivingEntity {
         }
 
         if entity_type.has_tag(&tag::EntityType::MINECRAFT_IMMUNE_TO_INFESTED) {
-            effect.effect_type != &StatusEffect::INFESTED
-        } else if entity_type.has_tag(&tag::EntityType::MINECRAFT_IMMUNE_TO_OOZING) {
-            effect.effect_type != &StatusEffect::OOZING
-        } else if effect.effect_type == &StatusEffect::REGENERATION
-            && entity_type.has_tag(&tag::EntityType::MINECRAFT_IMMUNE_TO_REGENERATION)
-        {
-            false
-        } else if effect.effect_type == &StatusEffect::POISON
-            && entity_type.has_tag(&tag::EntityType::MINECRAFT_IMMUNE_TO_POISON)
-        {
-            false
-        } else {
-            true
+            return effect.effect_type != &StatusEffect::INFESTED;
         }
+        if entity_type.has_tag(&tag::EntityType::MINECRAFT_IMMUNE_TO_OOZING) {
+            return effect.effect_type != &StatusEffect::OOZING;
+        }
+
+        !((effect.effect_type == &StatusEffect::REGENERATION
+            && entity_type.has_tag(&tag::EntityType::MINECRAFT_IMMUNE_TO_REGENERATION))
+            || (effect.effect_type == &StatusEffect::POISON
+                && entity_type.has_tag(&tag::EntityType::MINECRAFT_IMMUNE_TO_POISON)))
     }
 
     pub fn add_effect(&self, effect: Effect) -> bool {
