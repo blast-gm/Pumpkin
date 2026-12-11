@@ -467,6 +467,29 @@ impl DispenserBlock {
 
     fn play_dispense_effects(ctx: &DispenseContext<'_>, sound_event: WorldEvent) {
         ctx.world.sync_world_event(sound_event, *ctx.position, 0);
+        Self::play_shoot_smoke(ctx);
+    }
+
+    /// `ShootProjectileDispenseBehavior::playSuccessSound`: since 26.4, projectile dispenses play
+    /// their own sound directly instead of the shared `SOUND_DISPENSER_PROJECTILE_LAUNCH` event.
+    fn finish_projectile_launch_with_sound(
+        ctx: &DispenseContext<'_>,
+        projectile: Arc<dyn EntityBase>,
+        sound: Sound,
+        volume: f32,
+        pitch: f32,
+    ) {
+        ctx.world.spawn_entity(projectile);
+        let pos = ctx
+            .position
+            .to_centered_f64()
+            .add(&(to_normal(ctx.facing) * 0.5));
+        ctx.world
+            .play_sound_fine(sound, SoundCategory::Blocks, &pos, volume, pitch);
+        Self::play_shoot_smoke(ctx);
+    }
+
+    fn play_shoot_smoke(ctx: &DispenseContext<'_>) {
         ctx.world.sync_world_event(
             WorldEvent::ParticlesShootSmoke,
             *ctx.position,
@@ -495,10 +518,12 @@ impl DispenserBlock {
             Self::DEFAULT_PROJECTILE_UNCERTAINTY,
         );
 
-        Self::finish_projectile_launch(
+        Self::finish_projectile_launch_with_sound(
             ctx,
             Arc::new(arrow),
-            WorldEvent::SoundDispenserProjectileLaunch,
+            Sound::BlockDispenserLaunch,
+            1.0,
+            1.2,
         );
     }
 
@@ -676,10 +701,12 @@ impl DispenserBlock {
             Self::DEFAULT_PROJECTILE_POWER,
             Self::DEFAULT_PROJECTILE_UNCERTAINTY,
         );
-        Self::finish_projectile_launch(
+        Self::finish_projectile_launch_with_sound(
             ctx,
             Arc::new(snowball),
-            WorldEvent::SoundDispenserProjectileLaunch,
+            Sound::BlockDispenserLaunch,
+            1.0,
+            1.2,
         );
     }
 
@@ -698,10 +725,12 @@ impl DispenserBlock {
             Self::DEFAULT_PROJECTILE_POWER,
             Self::DEFAULT_PROJECTILE_UNCERTAINTY,
         );
-        Self::finish_projectile_launch(
+        Self::finish_projectile_launch_with_sound(
             ctx,
             Arc::new(egg),
-            WorldEvent::SoundDispenserProjectileLaunch,
+            Sound::BlockDispenserLaunch,
+            1.0,
+            1.2,
         );
     }
 
@@ -720,10 +749,12 @@ impl DispenserBlock {
             Self::POTION_PROJECTILE_POWER,
             Self::POTION_PROJECTILE_UNCERTAINTY,
         );
-        Self::finish_projectile_launch(
+        Self::finish_projectile_launch_with_sound(
             ctx,
             Arc::new(potion),
-            WorldEvent::SoundDispenserProjectileLaunch,
+            Sound::BlockDispenserLaunch,
+            1.0,
+            1.2,
         );
     }
 
@@ -742,10 +773,12 @@ impl DispenserBlock {
             Self::POTION_PROJECTILE_POWER,
             Self::POTION_PROJECTILE_UNCERTAINTY,
         );
-        Self::finish_projectile_launch(
+        Self::finish_projectile_launch_with_sound(
             ctx,
             Arc::new(potion),
-            WorldEvent::SoundDispenserProjectileLaunch,
+            Sound::BlockDispenserLaunch,
+            1.0,
+            1.2,
         );
     }
 
@@ -786,10 +819,12 @@ impl DispenserBlock {
             Self::FIREBALL_PROJECTILE_POWER,
             Self::FIREBALL_PROJECTILE_UNCERTAINTY,
         );
-        Self::finish_projectile_launch(
+        Self::finish_projectile_launch_with_sound(
             ctx,
             Arc::new(WindChargeEntity::new_normal(thrown)),
-            WorldEvent::SoundWindChargeShoot,
+            Sound::EntityWindChargeThrow,
+            0.5,
+            rng().random_range(0.333_333_34..0.5),
         );
     }
 
@@ -827,7 +862,13 @@ impl DispenserBlock {
             velocity.y.atan2(velocity.horizontal_length()) as f32 * 57.295_776,
         );
 
-        Self::finish_projectile_launch(ctx, Arc::new(rocket), WorldEvent::SoundFireworkShoot);
+        Self::finish_projectile_launch_with_sound(
+            ctx,
+            Arc::new(rocket),
+            Sound::EntityFireworkRocketShoot,
+            1.0,
+            1.2,
+        );
     }
 
     fn dispense_empty_bucket(
@@ -1251,10 +1292,12 @@ impl DispenserBlock {
             Self::POTION_PROJECTILE_POWER,
             Self::POTION_PROJECTILE_UNCERTAINTY,
         );
-        Self::finish_projectile_launch(
+        Self::finish_projectile_launch_with_sound(
             ctx,
             Arc::new(bottle),
-            WorldEvent::SoundDispenserProjectileLaunch,
+            Sound::BlockDispenserLaunch,
+            1.0,
+            1.2,
         );
     }
 

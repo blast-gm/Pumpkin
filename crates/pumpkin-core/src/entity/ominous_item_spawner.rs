@@ -277,7 +277,13 @@ impl OminousItemSpawnerEntity {
         let block_pos = self.entity.block_pos.load();
         let id = item.item.id;
         let arc: Arc<dyn EntityBase> = if id == Item::FIREWORK_ROCKET.id {
-            world.sync_world_event(WorldEvent::SoundFireworkShoot, block_pos, 0);
+            world.play_sound_fine(
+                Sound::EntityFireworkRocketShoot,
+                SoundCategory::Neutral,
+                &pos,
+                1.0,
+                1.2,
+            );
             let rocket = FireworkRocketEntity::new_with_owner(
                 Entity::new(world.clone(), pos, &EntityType::FIREWORK_ROCKET),
                 &self.entity,
@@ -309,7 +315,13 @@ impl OminousItemSpawnerEntity {
             );
             Arc::new(fireball)
         } else if id == Item::WIND_CHARGE.id {
-            world.sync_world_event(WorldEvent::SoundWindChargeShoot, block_pos, 0);
+            world.play_sound_fine(
+                Sound::EntityWindChargeThrow,
+                SoundCategory::Neutral,
+                &pos,
+                0.5,
+                rand::rng().random_range(0.333_333_34..0.5),
+            );
             let thrown = ThrownItemEntity::owned(
                 Entity::new(world.clone(), pos, &EntityType::WIND_CHARGE),
                 &self.entity,

@@ -3945,7 +3945,7 @@ impl Entity {
     /// Check if this entity type is immune to freezing
     pub fn is_freeze_immune(&self) -> bool {
         self.entity_type
-            .has_tag(&tag::EntityType::MINECRAFT_FREEZE_IMMUNE_ENTITY_TYPES)
+            .has_tag(&tag::EntityType::MINECRAFT_IMMUNE_TO_FREEZING)
     }
 
     /// Mirrors vanilla `LivingEntity#canFreeze`: spectators and entities wearing

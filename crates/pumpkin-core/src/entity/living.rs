@@ -1557,9 +1557,14 @@ impl LivingEntity {
             effect.effect_type != &StatusEffect::INFESTED
         } else if entity_type.has_tag(&tag::EntityType::MINECRAFT_IMMUNE_TO_OOZING) {
             effect.effect_type != &StatusEffect::OOZING
-        } else if entity_type.has_tag(&tag::EntityType::MINECRAFT_IGNORES_POISON_AND_REGEN) {
-            effect.effect_type != &StatusEffect::REGENERATION
-                && effect.effect_type != &StatusEffect::POISON
+        } else if effect.effect_type == &StatusEffect::REGENERATION
+            && entity_type.has_tag(&tag::EntityType::MINECRAFT_IMMUNE_TO_REGENERATION)
+        {
+            false
+        } else if effect.effect_type == &StatusEffect::POISON
+            && entity_type.has_tag(&tag::EntityType::MINECRAFT_IMMUNE_TO_POISON)
+        {
+            false
         } else {
             true
         }
