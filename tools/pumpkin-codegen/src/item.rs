@@ -90,6 +90,11 @@ pub struct ItemComponents {
     pub block_transformer: Option<String>,
     #[serde(rename = "minecraft:break_sound")]
     pub break_sound: Option<String>,
+    /// New in 26.4: the data-driven dispenser behavior for this item (`DispenserBlock` used a
+    /// hardcoded Java registry before). Parsed but not yet used by codegen; Pumpkin's dispenser
+    /// block still dispatches by item type.
+    #[serde(rename = "minecraft:dispense_behavior")]
+    pub dispense_behavior: Option<String>,
     #[serde(rename = "minecraft:brewing_fuel")]
     pub brewing_fuel: Option<BrewingFuelComponent>,
     #[serde(rename = "minecraft:bucket_entity_data")]

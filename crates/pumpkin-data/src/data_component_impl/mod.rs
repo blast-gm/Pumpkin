@@ -857,6 +857,7 @@ pub fn read_data(id: DataComponent, data: &NbtTag) -> Option<Box<dyn DataCompone
         DataComponent::Waxed => Some(WaxedImpl::read_data(data)?.to_dyn()),
         DataComponent::InteractAnimation => Some(InteractAnimationImpl::read_data(data)?.to_dyn()),
         DataComponent::BlockTransformer => Some(BlockTransformerImpl::read_data(data)?.to_dyn()),
+        DataComponent::DispenseBehavior => Some(DispenseBehaviorImpl::read_data(data)?.to_dyn()),
         DataComponent::VillagerFood => Some(VillagerFoodImpl::read_data(data)?.to_dyn()),
         DataComponent::MobVisibility => Some(MobVisibilityImpl::read_data(data)?.to_dyn()),
         DataComponent::ProvidesPotteryPattern => {

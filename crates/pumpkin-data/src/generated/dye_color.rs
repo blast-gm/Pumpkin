@@ -164,25 +164,26 @@ impl DyeColor {
             Self::Black => 1973019u32,
         }
     }
+    #[doc = r" `None` on servers, since the vanilla value is only known to the client."]
     #[must_use]
-    pub const fn text_color(&self) -> u32 {
+    pub const fn text_color(&self) -> Option<u32> {
         match self {
-            Self::White => 16777215u32,
-            Self::Orange => 16738335u32,
-            Self::Magenta => 16711935u32,
-            Self::LightBlue => 10141901u32,
-            Self::Yellow => 16776960u32,
-            Self::Lime => 12582656u32,
-            Self::Pink => 16738740u32,
-            Self::Gray => 8421504u32,
-            Self::LightGray => 13882323u32,
-            Self::Cyan => 65535u32,
-            Self::Purple => 10494192u32,
-            Self::Blue => 255u32,
-            Self::Brown => 9127187u32,
-            Self::Green => 65280u32,
-            Self::Red => 16711680u32,
-            Self::Black => 0u32,
+            Self::White => None,
+            Self::Orange => None,
+            Self::Magenta => None,
+            Self::LightBlue => None,
+            Self::Yellow => None,
+            Self::Lime => None,
+            Self::Pink => None,
+            Self::Gray => None,
+            Self::LightGray => None,
+            Self::Cyan => None,
+            Self::Purple => None,
+            Self::Blue => None,
+            Self::Brown => None,
+            Self::Green => None,
+            Self::Red => None,
+            Self::Black => None,
         }
     }
     #[must_use]

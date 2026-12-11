@@ -13,7 +13,10 @@ struct DyeColorEntry {
     terracotta_color_id: u8,
     texture_diffuse_color: u32,
     firework_color: u32,
-    text_color: u32,
+    /// Sign text color, from the client-only `AbstractSignRenderer`. The Extractor runs on the
+    /// server and can't read it, so it's absent from `dye_colors.json` as of 26.4.
+    #[serde(default)]
+    text_color: Option<u32>,
 }
 
 pub fn build() -> TokenStream {
@@ -41,7 +44,10 @@ pub fn build() -> TokenStream {
         let terracotta_color_id = entry.terracotta_color_id;
         let texture_diffuse_color = entry.texture_diffuse_color;
         let firework_color = entry.firework_color;
-        let text_color = entry.text_color;
+        let text_color = match entry.text_color {
+            Some(color) => quote! { Some(#color) },
+            None => quote! { None },
+        };
 
         let is_default = if name_str == "black" {
             quote! { #[default] }
@@ -146,8 +152,9 @@ pub fn build() -> TokenStream {
                 }
             }
 
+            /// `None` on servers, since the vanilla value is only known to the client.
             #[must_use]
-            pub const fn text_color(&self) -> u32 {
+            pub const fn text_color(&self) -> Option<u32> {
                 match self {
                     #text_color_arms
                 }

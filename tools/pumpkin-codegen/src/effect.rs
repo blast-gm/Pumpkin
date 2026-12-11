@@ -50,7 +50,7 @@ pub struct Modifiers {
     /// Unique resource location ID for this modifier (used for stacking prevention).
     id: String,
     /// The base numeric value applied by this modifier.
-    #[serde(rename = "baseValue")]
+    #[serde(rename = "amount")]
     base_value: f64,
     /// The operation used to combine this modifier with the base attribute value.
     operation: String,

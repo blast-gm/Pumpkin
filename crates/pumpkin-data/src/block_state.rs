@@ -47,17 +47,20 @@ pub struct BlockState {
 pub struct BlockStateId(u16);
 
 /// Vanilla `SoundType`: the sounds a block makes when broken, stepped on, placed, hit or fallen on.
+///
+/// `BlockSoundSet.EMPTY` (used by fluids, which play their own sounds) has no sounds at all,
+/// so each sound is optional, matching vanilla's `Optional<Holder<SoundEvent>>`.
 #[derive(Debug)]
 pub struct SoundType {
     /// The vanilla `SoundType` constant name, e.g. `WOOD`.
     pub name: &'static str,
     pub volume: f32,
     pub pitch: f32,
-    pub break_sound: Sound,
-    pub step_sound: Sound,
-    pub place_sound: Sound,
-    pub hit_sound: Sound,
-    pub fall_sound: Sound,
+    pub break_sound: Option<Sound>,
+    pub step_sound: Option<Sound>,
+    pub place_sound: Option<Sound>,
+    pub hit_sound: Option<Sound>,
+    pub fall_sound: Option<Sound>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

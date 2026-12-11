@@ -836,21 +836,30 @@ impl BlockState {
 }
 
 /// Vanilla `SoundType` as stored in the `sound_types` table of `blocks.json`.
+///
+/// Vanilla's `BlockSoundSet.EMPTY` (used by fluids, which play their own sounds) has no
+/// `name` and its sound fields are `Optional.empty()`, so both are optional here.
 #[derive(Deserialize)]
 pub struct SoundType {
-    name: String,
+    #[serde(default)]
+    name: Option<String>,
     volume: f32,
     pitch: f32,
-    break_sound: String,
-    step_sound: String,
-    place_sound: String,
-    hit_sound: String,
-    fall_sound: String,
+    #[serde(default)]
+    break_sound: Option<String>,
+    #[serde(default)]
+    step_sound: Option<String>,
+    #[serde(default)]
+    place_sound: Option<String>,
+    #[serde(default)]
+    hit_sound: Option<String>,
+    #[serde(default)]
+    fall_sound: Option<String>,
 }
 
 impl ToTokens for SoundType {
     fn to_tokens(&self, tokens: &mut TokenStream) {
-        let name = &self.name;
+        let name = self.name.as_deref().unwrap_or("EMPTY");
         let volume = self.volume;
         let pitch = self.pitch;
         let [break_sound, step_sound, place_sound, hit_sound, fall_sound] = [
@@ -860,17 +869,23 @@ impl ToTokens for SoundType {
             &self.hit_sound,
             &self.fall_sound,
         ]
-        .map(|sound| format_ident!("{}", sound.to_pascal_case()));
+        .map(|sound| match sound {
+            Some(sound) => {
+                let ident = format_ident!("{}", sound.to_pascal_case());
+                quote! { Some(Sound::#ident) }
+            }
+            None => quote! { None },
+        });
         tokens.extend(quote! {
             SoundType {
                 name: #name,
                 volume: #volume,
                 pitch: #pitch,
-                break_sound: Sound::#break_sound,
-                step_sound: Sound::#step_sound,
-                place_sound: Sound::#place_sound,
-                hit_sound: Sound::#hit_sound,
-                fall_sound: Sound::#fall_sound,
+                break_sound: #break_sound,
+                step_sound: #step_sound,
+                place_sound: #place_sound,
+                hit_sound: #hit_sound,
+                fall_sound: #fall_sound,
             }
         });
     }

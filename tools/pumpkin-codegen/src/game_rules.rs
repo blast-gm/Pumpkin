@@ -9,7 +9,11 @@ use serde::Deserialize;
 #[serde(untagged)]
 enum RawGameRule {
     Bool(bool),
-    Int { default: i64, min: i32, max: i32 },
+    Int {
+        default: i64,
+        min: Option<i32>,
+        max: Option<i32>,
+    },
 }
 
 /// Generates the `TokenStream` for the `GameRule` enum, `GameRuleRegistry` struct, and their
@@ -38,8 +42,12 @@ pub fn build() -> TokenStream {
         let (variant_type, field_type, default_value) = match raw_value {
             RawGameRule::Bool(b) => (quote! { Bool }, quote! { bool }, quote! { #b }),
             RawGameRule::Int { default, min, max } => {
+                let bounds = match (min, max) {
+                    (Some(min), Some(max)) => quote! { Some((#min, #max)) },
+                    _ => quote! { None },
+                };
                 int_bounds_arms.extend(quote! {
-                    Self::#pascal_case => Some((#min, #max)),
+                    Self::#pascal_case => #bounds,
                 });
                 (quote! { Int }, quote! { i64 }, quote! { #default })
             }

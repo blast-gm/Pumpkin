@@ -1124,9 +1124,12 @@ impl DataComponentImpl for BlocksAttacksImpl {
 }
 
 fn get_optional_idor(compound: &NbtCompound, key: &str) -> Option<IdOr<SoundEvent>> {
+    // Vanilla's `minecraft:intentionally_empty` sentinel sound no longer exists as of 26.4
+    // (`BlockSoundSet.EMPTY` uses `Optional.empty()` instead); this fallback is only reached on
+    // malformed NBT, so the exact sound doesn't matter.
     compound
         .get(key)
-        .map(|_| get_idor(compound, key, Sound::IntentionallyEmpty))
+        .map(|_| get_idor(compound, key, Sound::EntityItemBreak))
 }
 
 fn put_optional_idor(compound: &mut NbtCompound, key: &str, sound: Option<&IdOr<SoundEvent>>) {
