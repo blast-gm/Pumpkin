@@ -521,7 +521,8 @@ const fn bedrock_container_slot(
             | WindowType::Hopper
             | WindowType::ShulkerBox,
         ) => Some((ContainerName::LevelEntity, slot_idx as u8)),
-        Some(WindowType::Lectern) | None => None,
+        // `Jukebox` (new in 26.4) has no Bedrock equivalent screen.
+        Some(WindowType::Lectern | WindowType::Jukebox) | None => None,
     }
 }
 

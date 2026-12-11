@@ -33,7 +33,11 @@ impl JukeboxBlock {
     }
 
     fn set_record_state(has_record: bool, block: &Block, position: &BlockPos, world: &Arc<World>) {
-        let new_state = JukeboxLikeProperties { has_record };
+        // `playlist_mode` (new in 26.4) isn't ported; jukeboxes always stay in single-record mode.
+        let new_state = JukeboxLikeProperties {
+            has_record,
+            playlist_mode: false,
+        };
         world.set_block_state(
             position,
             new_state.to_state_id(block),

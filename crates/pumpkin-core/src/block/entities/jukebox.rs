@@ -286,8 +286,10 @@ impl JukeboxBlockEntity {
         if let Some(world) = self.world.get().and_then(Weak::upgrade) {
             let (block, _) = world.get_block_and_state(&self.position);
             if block == &pumpkin_data::Block::JUKEBOX {
+                // `playlist_mode` (new in 26.4) isn't ported; jukeboxes always stay in single-record mode.
                 let state_id = pumpkin_data::block_properties::JukeboxLikeProperties {
                     has_record: inserted,
+                    playlist_mode: false,
                 }
                 .to_state_id(block);
                 world.set_block_state(
@@ -397,9 +399,11 @@ impl Inventory for JukeboxBlockEntity {
         {
             let (block, _) = world.get_block_and_state(&self.position);
             if block == &pumpkin_data::Block::JUKEBOX {
-                let state_id =
-                    pumpkin_data::block_properties::JukeboxLikeProperties { has_record: false }
-                        .to_state_id(block);
+                let state_id = pumpkin_data::block_properties::JukeboxLikeProperties {
+                    has_record: false,
+                    playlist_mode: false,
+                }
+                .to_state_id(block);
                 world.set_block_state(
                     &self.position,
                     state_id,
