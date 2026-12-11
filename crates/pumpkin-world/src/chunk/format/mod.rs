@@ -593,6 +593,7 @@ impl ChunkData {
             ChunkStatus::Empty => "minecraft:empty",
             ChunkStatus::StructureStarts => "minecraft:structure_starts",
             ChunkStatus::StructureReferences => "minecraft:structure_references",
+            ChunkStatus::NoiseBiomes => "minecraft:noise_biomes",
             ChunkStatus::Biomes => "minecraft:biomes",
             ChunkStatus::Terrain => "minecraft:terrain",
             ChunkStatus::Features => "minecraft:features",
@@ -825,6 +826,9 @@ impl ChunkData {
             ChunkStatus::Light => 7,
             ChunkStatus::Spawn => 8,
             ChunkStatus::Full => 9,
+            // Appended rather than inserted in pipeline order, so chunks saved before 26.4
+            // (added this status) still decode their existing status_u8 values correctly.
+            ChunkStatus::NoiseBiomes => 10,
         };
 
         let mut out = Vec::with_capacity(16 * 1024);
@@ -971,6 +975,7 @@ impl ChunkData {
             7 => ChunkStatus::Light,
             8 => ChunkStatus::Spawn,
             9 => ChunkStatus::Full,
+            10 => ChunkStatus::NoiseBiomes,
             _ => ChunkStatus::Empty,
         };
         let light_correct = (flags & 1) != 0;

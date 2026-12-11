@@ -107,7 +107,7 @@ pub fn build() -> TokenStream {
                 MatchingBlockTagPredicate, MatchingBlocksBlockPredicate, MatchingBlocksWrapper,
                 MatchingFluidsBlockPredicate, NotBlockPredicate, OffsetBlocksBlockPredicate,
                 ReplaceableBlockPredicate, SolidBlockPredicate, WouldSurviveBlockPredicate,
-                HeightRangeBlockPredicate,
+                HeightRangeBlockPredicate, BelowHeightmapBlockPredicate,
             };
             use crate::generation::height_provider::{
                 HeightProvider, TrapezoidHeightProvider, UniformHeightProvider,
@@ -493,6 +493,14 @@ pub fn value_to_block_predicate(v: &Value) -> TokenStream {
                 BlockPredicate::HeightRange(HeightRangeBlockPredicate {
                     min_inclusive: #min,
                     max_inclusive: #max,
+                })
+            }
+        }
+        "minecraft:below_heightmap" => {
+            let heightmap = value_to_height_map(v["heightmap"].as_str().unwrap());
+            quote! {
+                BlockPredicate::BelowHeightmap(BelowHeightmapBlockPredicate {
+                    heightmap: #heightmap,
                 })
             }
         }

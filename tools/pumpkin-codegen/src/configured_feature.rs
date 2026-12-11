@@ -1171,6 +1171,15 @@ pub fn value_to_configured_feature(v: &Value) -> TokenStream {
         "minecraft:template" => {
             quote! { ConfiguredFeature::NoOp }
         }
+        // New in 26.4. Not ported: unlike the simpler features above, these are genuine new
+        // procedural generation algorithms (icy crevasse carving, generalized speleothem
+        // columns) that need porting from the decompiled 26.4 source, not a one-line fix. They
+        // degrade to NoOp rather than guessing, matching how other unported features above are
+        // handled; this means ice crevasses and the new large dripstone/icicle shapes don't
+        // generate yet.
+        "minecraft:crevasse" | "minecraft:large_speleothem" => {
+            quote! { ConfiguredFeature::NoOp }
+        }
         other => {
             let msg = format!("unknown configured feature type: {other}");
             quote! { compile_error!(#msg) }

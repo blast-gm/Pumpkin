@@ -70,7 +70,9 @@ impl From<ChunkStatus> for StagedChunkEnum {
             ChunkStatus::Empty => Self::Empty,
             ChunkStatus::StructureStarts => Self::StructureStart,
             ChunkStatus::StructureReferences => Self::StructureReferences,
-            ChunkStatus::Biomes => Self::Biomes,
+            // 26.4 split the old `biomes` stage into `noise_biomes` (raw noise sampling) and
+            // `biomes` (final assignment); Pumpkin doesn't stage them separately.
+            ChunkStatus::NoiseBiomes | ChunkStatus::Biomes => Self::Biomes,
             ChunkStatus::Terrain => Self::Noise,
             ChunkStatus::Features => Self::Features,
             ChunkStatus::InitializeLight | ChunkStatus::Light => Self::Lighting,
