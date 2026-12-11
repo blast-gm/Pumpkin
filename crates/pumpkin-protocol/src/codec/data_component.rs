@@ -1109,6 +1109,7 @@ pub fn deserialize(
         DataComponent::ShulkerColor => Ok(ShulkerColorImpl::deserialize(seq)?.to_dyn()),
         DataComponent::InteractAnimation => Ok(InteractAnimationImpl::deserialize(seq)?.to_dyn()),
         DataComponent::BlockTransformer => Ok(BlockTransformerImpl::deserialize(seq)?.to_dyn()),
+        DataComponent::DispenseBehavior => Ok(DispenseBehaviorImpl::deserialize(seq)?.to_dyn()),
         DataComponent::VillagerFood => Ok(VillagerFoodImpl::deserialize(seq)?.to_dyn()),
         DataComponent::MobVisibility => Ok(MobVisibilityImpl::deserialize(seq)?.to_dyn()),
         DataComponent::ProvidesPotteryPattern => {
@@ -1261,6 +1262,7 @@ pub fn serialize(
         DataComponent::ShulkerColor => get::<ShulkerColorImpl>(value).serialize(seq),
         DataComponent::InteractAnimation => get::<InteractAnimationImpl>(value).serialize(seq),
         DataComponent::BlockTransformer => get::<BlockTransformerImpl>(value).serialize(seq),
+        DataComponent::DispenseBehavior => get::<DispenseBehaviorImpl>(value).serialize(seq),
         DataComponent::VillagerFood => get::<VillagerFoodImpl>(value).serialize(seq),
         DataComponent::MobVisibility => get::<MobVisibilityImpl>(value).serialize(seq),
         DataComponent::ProvidesPotteryPattern => {
@@ -1508,6 +1510,28 @@ codec_registry_variant!(
     CatSoundVariantImpl,
     pumpkin_data::cat_sound_variant::CatSoundVariant
 );
+
+/// Vanilla's `minecraft:dispense_behavior` component is `.persistent(...)` only, with no
+/// `networkSynchronized` stream codec, so it isn't actually sent over the wire; this codec exists
+/// only to satisfy Pumpkin's uniform per-component (de)serialization, following the same
+/// registry-id encoding as other `Holder<T>` components such as `VillagerVariantImpl`.
+impl DataComponentCodec<Self> for DispenseBehaviorImpl {
+    fn serialize(&self, seq: &mut impl NetworkWriteExt) -> Result<(), WritingError> {
+        let variant = pumpkin_data::dispense_behavior::DispenseBehavior::from_name(&self.behavior)
+            .ok_or_else(|| unknown_variant("DispenseBehaviorImpl", &self.behavior))?;
+        seq.write_var_int(&VarInt(variant.id() as i32))
+    }
+    fn deserialize(seq: &mut impl NetworkReadExt) -> Result<Self, ReadingError> {
+        let id = seq.get_var_int()?.0;
+        let variant = u32::try_from(id)
+            .ok()
+            .and_then(|id| pumpkin_data::dispense_behavior::DispenseBehavior::all().get(id as usize))
+            .ok_or_else(|| ReadingError::Message(format!("unknown DispenseBehaviorImpl id {id}")))?;
+        Ok(Self {
+            behavior: Cow::Owned(variant.to_name().to_string()),
+        })
+    }
+}
 
 impl DataComponentCodec<Self> for VillagerVariantImpl {
     fn serialize(&self, seq: &mut impl NetworkWriteExt) -> Result<(), WritingError> {

@@ -87,6 +87,7 @@ default = [
     "cat_sound_variant",
     "wolf_sound_variant",
     "zombie_nautilus_variant",
+    "dispense_behavior",
 ]
 
 cow_variant = ["tag"]
@@ -111,6 +112,7 @@ decorated_pot_pattern = []
 chat_type = []
 context_provider = []
 painting_variant = []
+dispense_behavior = []
 poi_type = ["tag"]
 test_instance = []
 test_environment = []

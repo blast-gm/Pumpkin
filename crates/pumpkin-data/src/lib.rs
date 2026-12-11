@@ -352,6 +352,11 @@ pub mod test_function;
 #[path = "generated/painting_variant.rs"]
 pub mod painting_variant;
 
+#[cfg(feature = "dispense_behavior")]
+#[rustfmt::skip]
+#[path = "generated/dispense_behavior.rs"]
+pub mod dispense_behavior;
+
 #[cfg(feature = "poi_type")]
 #[rustfmt::skip]
 #[path = "generated/poi_type.rs"]

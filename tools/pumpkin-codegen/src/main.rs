@@ -76,6 +76,7 @@ mod noise_parameter;
 mod noise_router;
 mod noise_settings;
 mod packet;
+mod dispense_behavior;
 mod painting_variant;
 mod particle;
 mod placed_feature;
@@ -196,6 +197,7 @@ pub fn main() {
         (test_instance::build_environment, "test_environment.rs"),
         (test_instance::build_function, "test_function.rs"),
         (painting_variant::build, "painting_variant.rs"),
+        (dispense_behavior::build, "dispense_behavior.rs"),
         (poi_type::build, "poi_type.rs"),
         (context_provider::build, "context_provider.rs"),
         (material_rule::build, "material_rule.rs"),
