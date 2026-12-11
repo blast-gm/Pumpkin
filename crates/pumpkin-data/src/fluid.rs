@@ -279,7 +279,10 @@ impl FlowingFluidProperties {
             (Falling::False, Level::L8) => 0,
             (Falling::False, level) => 7 - level.to_index(),
         };
-        #[expect(clippy::expect_used, reason = "block_level is always 0..=8 by construction")]
+        #[expect(
+            clippy::expect_used,
+            reason = "block_level is always 0..=8 by construction"
+        )]
         BlockStateId::new(block.states[0].id.as_u16() + block_level)
             .expect("in-range liquid block state")
     }
@@ -295,8 +298,7 @@ mod tests {
     fn liquid_block_states_preserve_source_flow_and_falling_depths() {
         // LiquidBlock.getFluidState: source, amounts 7..1, then falling amount 8.
         let amounts = [8, 7, 6, 5, 4, 3, 2, 1, 8, 8, 8, 8, 8, 8, 8, 8];
-        for (block, fluid_const) in [(&Block::WATER, &Fluid::WATER), (&Block::LAVA, &Fluid::LAVA)]
-        {
+        for (block, fluid_const) in [(&Block::WATER, &Fluid::WATER), (&Block::LAVA, &Fluid::LAVA)] {
             for (level, amount) in amounts.into_iter().enumerate() {
                 let id = WaterLikeProperties { level: level as u8 }.to_state_id(block);
                 let (fluid, state) = Fluid::fluid_state_of(id);

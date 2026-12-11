@@ -1525,8 +1525,12 @@ impl DataComponentCodec<Self> for DispenseBehaviorImpl {
         let id = seq.get_var_int()?.0;
         let variant = u32::try_from(id)
             .ok()
-            .and_then(|id| pumpkin_data::dispense_behavior::DispenseBehavior::all().get(id as usize))
-            .ok_or_else(|| ReadingError::Message(format!("unknown DispenseBehaviorImpl id {id}")))?;
+            .and_then(|id| {
+                pumpkin_data::dispense_behavior::DispenseBehavior::all().get(id as usize)
+            })
+            .ok_or_else(|| {
+                ReadingError::Message(format!("unknown DispenseBehaviorImpl id {id}"))
+            })?;
         Ok(Self {
             behavior: Cow::Owned(variant.to_name().to_string()),
         })
